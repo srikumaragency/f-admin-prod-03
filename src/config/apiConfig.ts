@@ -8,8 +8,8 @@ const API_CONFIGS = {
     CUSTOMER_API: "http://localhost:5000",
   },
   production: {
-    ADMIN_API: "https://b-admin-prod.onrender.com",
-    CUSTOMER_API: "https://b-customer-prod.onrender.com",
+    ADMIN_API: "https://b-admin-prod-03.onrender.com",
+    CUSTOMER_API: "https://b-customer-prod3.onrender.com",
   },
 };
 
@@ -134,14 +134,6 @@ export const CACHE_CONFIG = {
   CATEGORIES: 5 * 60 * 1000, // 5 minutes
 };
 
-// Health Check Endpoints
-export const HEALTH_ENDPOINTS = {
-  ADMIN_API: `${currentConfig.ADMIN_API}/health`,
-  CUSTOMER_API: `${currentConfig.CUSTOMER_API}/health`,
-  FAST_HEALTH: `${currentConfig.ADMIN_API}/api/health/fast`,
-  CORS_DEBUG: `${currentConfig.ADMIN_API}/cors-debug`,
-};
-
 // File Upload Configuration
 export const UPLOAD_CONFIG = {
   MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
@@ -168,6 +160,5 @@ export default {
   REQUEST_CONFIG,
   RETRY_CONFIG,
   CACHE_CONFIG,
-  HEALTH_ENDPOINTS,
   UPLOAD_CONFIG,
 };

@@ -15,8 +15,6 @@ import {
 import { useAuth } from "../hooks/useAuth.tsx";
 import api from "../utils/api";
 import { colors, themeConfig } from "../theme/colors";
-import { useServerWakeup } from "../hooks/useServerWakeup";
-import { WakeupTimer } from "../components/WakeupTimer";
 
 const schema = yup.object({
   email: yup.string().email("Invalid email").required("Email is required"),
@@ -38,13 +36,6 @@ export const LoginPage = () => {
     message: string;
   } | null>(null);
   const { login, isAuthenticated } = useAuth();
-  const {
-    isWakingUp,
-    isAwake,
-    initiateWakeup,
-    shouldShowTimer,
-    reset: resetWakeup,
-  } = useServerWakeup();
 
   const {
     register,
@@ -55,31 +46,9 @@ export const LoginPage = () => {
     resolver: yupResolver(schema),
   });
 
-  // Handle server ready - retry login automatically
-  const handleServerReady = async () => {
-    console.log("✅ Server is ready, retrying login...");
-    setIsLoading(false); // Reset loading state
-
-    // Get the current form data and retry login
-    const currentData = {
-      email: document.querySelector('input[type="email"]')?.value || "",
-      password: document.querySelector('input[type="password"]')?.value || "",
-    };
-
-    if (currentData.email && currentData.password) {
-      // Small delay to ensure server is fully ready
-      setTimeout(() => {
-        handleSubmit(onSubmit)();
-      }, 1000);
-    } else {
-      toast.info("Server is ready! Please click login again.");
-    }
-  };
-
   const onSubmit = async (data: LoginForm) => {
     setIsLoading(true);
     setLoginError(null);
-    resetWakeup(); // Reset any previous wakeup state
 
     try {
       // Clear any existing corrupted data before login
@@ -176,21 +145,6 @@ export const LoginPage = () => {
     } catch (error: unknown) {
       console.error("Login error:", error);
 
-      // Check if this is a server sleep error
-      if (shouldShowTimer(error)) {
-        console.log("🛌 Server appears to be sleeping, initiating wakeup...");
-
-        // Don't show error messages, start wakeup process instead
-        setLoginError(null);
-
-        // Start the wakeup process
-        await initiateWakeup();
-
-        // Keep loading state active during wakeup
-        // The WakeupTimer component will handle the UI
-        return;
-      }
-
       // Handle specific error types from backend (for non-sleep errors)
       const apiError = error as {
         response?: {
@@ -229,10 +183,7 @@ export const LoginPage = () => {
         toast.error(fallbackMessage);
       }
     } finally {
-      // Only set loading to false if we're not waking up the server
-      if (!isWakingUp) {
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
   };
 
@@ -308,15 +259,8 @@ export const LoginPage = () => {
             </p>
           </div>
 
-          {/* Server Wakeup Timer */}
-          {isWakingUp && (
-            <div className="mb-6">
-              <WakeupTimer onServerReady={handleServerReady} />
-            </div>
-          )}
-
           {/* Error Display */}
-          {loginError && !isWakingUp && (
+          {loginError && (
             <div
               className="p-4 rounded-lg border-l-4 flex items-start space-x-3"
               style={{
@@ -503,7 +447,7 @@ export const LoginPage = () => {
             {/* Login Button */}
             <button
               type="submit"
-              disabled={isLoading || isWakingUp}
+              disabled={isLoading}
               className="w-full py-3 px-4 font-medium rounded-lg shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
               style={{
                 color: colors.text.inverse,
@@ -512,12 +456,7 @@ export const LoginPage = () => {
                 focusRingColor: colors.primary.light,
               }}
             >
-              {isWakingUp ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-                  <span>Waking up server...</span>
-                </>
-              ) : isLoading ? (
+              {isLoading ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
                   <span>Signing in...</span>
