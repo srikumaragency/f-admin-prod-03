@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark mode root styles */
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+/* Ensure smooth transitions for dark mode */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@layer utilities {
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* Modern forced colors mode support (replaces deprecated -ms-high-contrast) */
+@media (forced-colors: active) {
+  /* Ensure proper contrast in forced colors mode */
+  .sidebar-item,
+  .nav-link,
+  .button,
+  .form-input {
+    forced-color-adjust: auto;
+  }
+
+  /* Maintain visual hierarchy in high contrast mode */
+  .primary-button {
+    border: 2px solid ButtonText;
+  }
+
+  .secondary-button {
+    border: 1px solid ButtonText;
+  }
+}
