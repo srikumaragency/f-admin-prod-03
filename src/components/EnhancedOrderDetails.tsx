@@ -309,7 +309,7 @@ const EnhancedOrderDetails: React.FC<EnhancedOrderDetailsProps> = ({
                         Profit Margin
                       </div>
                       <div className="font-medium text-gray-700 dark:text-gray-300">
-                        {product.profitMarginPercentage || 65}%
+                        {product.profitMarginPercentage || 70}%
                       </div>
                     </div>
                     <div className="text-center">
@@ -317,7 +317,7 @@ const EnhancedOrderDetails: React.FC<EnhancedOrderDetailsProps> = ({
                         Discount
                       </div>
                       <div className="font-medium text-gray-700 dark:text-gray-300">
-                        {product.discountPercentage || 81}%
+                        {product.discountPercentage || 80}%
                       </div>
                     </div>
                   </div>

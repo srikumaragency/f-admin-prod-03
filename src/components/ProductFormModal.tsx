@@ -102,9 +102,9 @@ export const ProductFormModal = ({
     offerPrice: "",
     // New pricing fields
     basePrice: "",
-    profitMarginPercentage: "65",
+    profitMarginPercentage: "70",
     profitMarginPrice: 0,
-    discountPercentage: "81",
+    discountPercentage: "80",
     calculatedOriginalPrice: 0,
     categoryId: "",
     subcategoryId: "",
@@ -147,9 +147,9 @@ export const ProductFormModal = ({
   // Store EXACT user input for database storage (no calculations applied)
   const [rawUserInput, setRawUserInput] = useState({
     basePrice: "",
-    profitMarginPercentage: "65",
+    profitMarginPercentage: "70",
     profitMarginPrice: "",
-    discountPercentage: "81",
+    discountPercentage: "80",
     calculatedOriginalPrice: "",
     price: "",
     offerPrice: "",
@@ -220,7 +220,7 @@ export const ProductFormModal = ({
                     100
                 )
               : Math.round(
-                  parseFloat(initialData.profitMarginPercentage || "65")
+                  parseFloat(initialData.profitMarginPercentage || "70")
                 );
 
           return {
@@ -232,7 +232,7 @@ export const ProductFormModal = ({
             profitMarginPrice: profitMarginPrice,
           };
         })(),
-        discountPercentage: initialData.discountPercentage || "81",
+        discountPercentage: initialData.discountPercentage || "80",
         calculatedOriginalPrice: initialData.calculatedOriginalPrice
           ? parseFloat(
               parseFloat(
@@ -300,11 +300,11 @@ export const ProductFormModal = ({
       // Initialize rawUserInput with EXACT database values for editing
       setRawUserInput({
         basePrice: initialData.basePrice || "",
-        profitMarginPercentage: initialData.profitMarginPercentage || "65",
+        profitMarginPercentage: initialData.profitMarginPercentage || "70",
         profitMarginPrice: initialData.profitMarginPrice
           ? initialData.profitMarginPrice.toString()
           : "",
-        discountPercentage: initialData.discountPercentage || "81",
+        discountPercentage: initialData.discountPercentage || "80",
         calculatedOriginalPrice: initialData.calculatedOriginalPrice
           ? initialData.calculatedOriginalPrice.toString()
           : "",
@@ -342,9 +342,9 @@ export const ProductFormModal = ({
         offerPrice: "",
         // New pricing fields
         basePrice: "",
-        profitMarginPercentage: "65",
+        profitMarginPercentage: "70",
         profitMarginPrice: 0,
-        discountPercentage: "81",
+        discountPercentage: "80",
         calculatedOriginalPrice: 0,
         categoryId: "",
         subcategoryId: "",
@@ -457,8 +457,8 @@ export const ProductFormModal = ({
     discountPercentage: string
   ) => {
     const base = parseFloat(basePrice) || 0;
-    const profitMargin = parseFloat(profitMarginPercentage) || 65;
-    const discount = parseFloat(discountPercentage) || 81;
+    const profitMargin = parseFloat(profitMarginPercentage) || 70;
+    const discount = parseFloat(discountPercentage) || 80;
 
     if (base <= 0) return { profitMarginPrice: 0, calculatedOriginalPrice: 0 };
 
@@ -500,7 +500,7 @@ export const ProductFormModal = ({
     const profit = parseFloat(profitMarginPrice) || 0;
     const original = parseFloat(calculatedOriginalPrice) || 0;
 
-    if (profit <= 0 || original <= 0 || profit >= original) return 81; // Default
+    if (profit <= 0 || original <= 0 || profit >= original) return 80; // Default
 
     const discountPercentage = parseFloat(
       (((original - profit) / original) * 100).toFixed(6)
@@ -556,7 +556,7 @@ export const ProductFormModal = ({
       const newProfitMarginPercentage = parseFloat(value) || 65;
       const currentProfitMarginPrice =
         parseFloat(formData.profitMarginPrice) || 0;
-      const discountPercentage = parseFloat(formData.discountPercentage) || 81;
+      const discountPercentage = parseFloat(formData.discountPercentage) || 80;
 
       // Calculate new base price to achieve the desired profit margin percentage
       // Formula: basePrice = profitMarginPrice / (1 + profitMarginPercentage/100)
@@ -624,11 +624,11 @@ export const ProductFormModal = ({
           name === "profitMarginPercentage"
             ? value
             : formData.profitMarginPercentage
-        ) || 65;
+        ) || 70;
       const currentDiscount =
         parseFloat(
           name === "discountPercentage" ? value : formData.discountPercentage
-        ) || 81;
+        ) || 80;
 
       // AUTO-CALCULATION LOGIC based on which field was changed
       if (name === "basePrice" && inputValue > 0) {
