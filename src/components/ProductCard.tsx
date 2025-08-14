@@ -56,23 +56,36 @@ export const ProductCard = ({
     return product.profitMarginPrice || product.offerPrice || product.price;
   })();
 
-  // Get the display original price (crossed out price) - Use EXACT database values
+  // Get the display original price (crossed out price) - Use EXACT database values FIRST
   const originalPrice = (() => {
+    // PRIORITY 1: Use exact stored calculatedOriginalPrice (preserves user input)
+    if (
+      product.calculatedOriginalPrice &&
+      product.calculatedOriginalPrice > 0
+    ) {
+      return product.calculatedOriginalPrice;
+    }
+
+    // PRIORITY 2: Use legacy price
+    if (product.price && product.price > 0) {
+      return Number(product.price);
+    }
+
+    // FALLBACK: Calculate from exact values only if stored values don't exist
     if (
       product.basePrice &&
       product.profitMarginPercentage &&
       product.discountPercentage
     ) {
-      // Recalculate from exact values to avoid floating point errors
       const basePrice = Number(product.basePrice);
       const profitMarginPercentage = Number(product.profitMarginPercentage);
       const discountPercentage = Number(product.discountPercentage);
       const profitMarginPrice = basePrice * (1 + profitMarginPercentage / 100);
-      const calculatedOriginalPrice =
-        profitMarginPrice / (1 - discountPercentage / 100);
-      return calculatedOriginalPrice;
+      return profitMarginPrice / (1 - discountPercentage / 100);
     }
-    return product.calculatedOriginalPrice || product.price;
+
+    // LAST RESORT
+    return 0;
   })();
 
   const handleViewProduct = () => {

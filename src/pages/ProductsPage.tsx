@@ -977,8 +977,25 @@ export const ProductsPage = () => {
                           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 mb-3 gap-2 sm:gap-0">
                             <div className="flex items-center space-x-2">
                               {(() => {
-                                // Use new pricing system with exact values
+                                // Use EXACT stored values FIRST to preserve user input
                                 const sellingPrice = (() => {
+                                  // PRIORITY 1: Use exact stored profitMarginPrice (preserves user input like 8.00)
+                                  if (
+                                    product.profitMarginPrice &&
+                                    product.profitMarginPrice > 0
+                                  ) {
+                                    return product.profitMarginPrice;
+                                  }
+
+                                  // PRIORITY 2: Use legacy offerPrice
+                                  if (
+                                    product.offerPrice &&
+                                    product.offerPrice > 0
+                                  ) {
+                                    return Number(product.offerPrice);
+                                  }
+
+                                  // FALLBACK: Calculate from basePrice only if exact prices don't exist
                                   if (
                                     product.basePrice &&
                                     product.profitMarginPercentage
@@ -992,14 +1009,26 @@ export const ProductsPage = () => {
                                       (1 + profitMarginPercentage / 100)
                                     );
                                   }
-                                  return (
-                                    product.profitMarginPrice ||
-                                    product.offerPrice ||
-                                    product.price
-                                  );
+
+                                  // LAST RESORT: Use legacy price
+                                  return product.price || 0;
                                 })();
 
                                 const originalPrice = (() => {
+                                  // PRIORITY 1: Use exact stored calculatedOriginalPrice (preserves user input)
+                                  if (
+                                    product.calculatedOriginalPrice &&
+                                    product.calculatedOriginalPrice > 0
+                                  ) {
+                                    return product.calculatedOriginalPrice;
+                                  }
+
+                                  // PRIORITY 2: Use legacy price
+                                  if (product.price && product.price > 0) {
+                                    return Number(product.price);
+                                  }
+
+                                  // FALLBACK: Calculate from exact values only if stored values don't exist
                                   if (
                                     product.basePrice &&
                                     product.profitMarginPercentage &&
@@ -1020,10 +1049,9 @@ export const ProductsPage = () => {
                                       (1 - discountPercentage / 100)
                                     );
                                   }
-                                  return (
-                                    product.calculatedOriginalPrice ||
-                                    product.price
-                                  );
+
+                                  // LAST RESORT
+                                  return 0;
                                 })();
 
                                 const discountPercentage =

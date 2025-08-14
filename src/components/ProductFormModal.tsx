@@ -706,14 +706,34 @@ export const ProductFormModal = ({
       newFormData.offerPrice = finalProfitMarginPrice.toString();
 
       // Store calculated values in rawUserInput for database
-      setRawUserInput((prev) => ({
-        ...prev,
-        basePrice: newFormData.basePrice,
-        profitMarginPrice: finalProfitMarginPrice.toFixed(2),
-        calculatedOriginalPrice: finalCalculatedOriginalPrice.toFixed(2),
-        price: finalCalculatedOriginalPrice.toFixed(2),
-        offerPrice: finalProfitMarginPrice.toFixed(2),
-      }));
+      // IMPORTANT: Only update fields that weren't directly changed by user
+      setRawUserInput((prev) => {
+        const updatedRawInput = { ...prev };
+
+        // Only update basePrice in rawUserInput if it wasn't the field being changed
+        if (name !== "basePrice") {
+          updatedRawInput.basePrice = newFormData.basePrice;
+        }
+
+        // Only update profitMarginPrice in rawUserInput if it wasn't the field being changed
+        if (name !== "profitMarginPrice") {
+          updatedRawInput.profitMarginPrice = finalProfitMarginPrice.toFixed(2);
+        }
+
+        // Only update calculatedOriginalPrice in rawUserInput if it wasn't the field being changed
+        if (name !== "calculatedOriginalPrice") {
+          updatedRawInput.calculatedOriginalPrice =
+            finalCalculatedOriginalPrice.toFixed(2);
+          updatedRawInput.price = finalCalculatedOriginalPrice.toFixed(2);
+        }
+
+        // Update offerPrice only if profitMarginPrice wasn't directly changed
+        if (name !== "profitMarginPrice") {
+          updatedRawInput.offerPrice = finalProfitMarginPrice.toFixed(2);
+        }
+
+        return updatedRawInput;
+      });
 
       setFormData(newFormData);
     }
@@ -1393,11 +1413,24 @@ export const ProductFormModal = ({
             {/* Pricing Section */}
             <div className="sm:col-span-2">
               <PricingFormSection
-                basePrice={formData.basePrice}
-                profitMarginPercentage={formData.profitMarginPercentage}
-                discountPercentage={formData.discountPercentage}
-                profitMarginPrice={formData.profitMarginPrice}
-                calculatedOriginalPrice={formData.calculatedOriginalPrice}
+                basePrice={rawUserInput.basePrice || formData.basePrice}
+                profitMarginPercentage={
+                  rawUserInput.profitMarginPercentage ||
+                  formData.profitMarginPercentage
+                }
+                discountPercentage={
+                  rawUserInput.discountPercentage || formData.discountPercentage
+                }
+                profitMarginPrice={
+                  rawUserInput.profitMarginPrice
+                    ? parseFloat(rawUserInput.profitMarginPrice)
+                    : formData.profitMarginPrice
+                }
+                calculatedOriginalPrice={
+                  rawUserInput.calculatedOriginalPrice
+                    ? parseFloat(rawUserInput.calculatedOriginalPrice)
+                    : formData.calculatedOriginalPrice
+                }
                 onBasepriceChange={handleInputChange}
                 onProfitMarginChange={handleInputChange}
                 onDiscountPercentageChange={handleInputChange}

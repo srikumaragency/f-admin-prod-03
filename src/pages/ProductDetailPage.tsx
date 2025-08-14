@@ -99,41 +99,63 @@ export const ProductDetailPage = () => {
           )
         : 0);
 
-  // Get the actual selling price (what customer pays) - Use EXACT database values
+  // Get the actual selling price (what customer pays) - Use EXACT database values FIRST
   const sellingPrice = (() => {
+    // PRIORITY 1: Use exact stored profitMarginPrice (preserves user input like 8.00)
+    if (product.profitMarginPrice && product.profitMarginPrice > 0) {
+      return product.profitMarginPrice;
+    }
+
+    // PRIORITY 2: Use other exact stored values
+    if (product.finalPrice && product.finalPrice > 0) {
+      return product.finalPrice;
+    }
+
+    if (product.offerPrice && product.offerPrice > 0) {
+      return Number(product.offerPrice);
+    }
+
+    // FALLBACK: Calculate from basePrice only if exact prices don't exist
     if (product.basePrice && product.profitMarginPercentage) {
-      // Recalculate from exact base price to avoid floating point errors
       const basePrice = Number(product.basePrice);
       const profitMarginPercentage = Number(product.profitMarginPercentage);
-      const calculatedSellingPrice =
-        basePrice * (1 + profitMarginPercentage / 100);
-      return calculatedSellingPrice;
+      return basePrice * (1 + profitMarginPercentage / 100);
     }
-    return (
-      product.profitMarginPrice ||
-      product.finalPrice ||
-      product.offerPrice ||
-      product.price
-    );
+
+    // LAST RESORT: Use legacy price
+    return product.price || 0;
   })();
 
-  // Get the display original price (crossed out price) - Use EXACT database values
+  // Get the display original price (crossed out price) - Use EXACT database values FIRST
   const originalPrice = (() => {
+    // PRIORITY 1: Use exact stored calculatedOriginalPrice (preserves user input)
+    if (
+      product.calculatedOriginalPrice &&
+      product.calculatedOriginalPrice > 0
+    ) {
+      return product.calculatedOriginalPrice;
+    }
+
+    // PRIORITY 2: Use legacy price
+    if (product.price && product.price > 0) {
+      return Number(product.price);
+    }
+
+    // FALLBACK: Calculate from exact values only if stored values don't exist
     if (
       product.basePrice &&
       product.profitMarginPercentage &&
       product.discountPercentage
     ) {
-      // Recalculate from exact values to avoid floating point errors
       const basePrice = Number(product.basePrice);
       const profitMarginPercentage = Number(product.profitMarginPercentage);
       const discountPercentage = Number(product.discountPercentage);
       const profitMarginPrice = basePrice * (1 + profitMarginPercentage / 100);
-      const calculatedOriginalPrice =
-        profitMarginPrice / (1 - discountPercentage / 100);
-      return calculatedOriginalPrice;
+      return profitMarginPrice / (1 - discountPercentage / 100);
     }
-    return product.calculatedOriginalPrice || product.price;
+
+    // LAST RESORT
+    return 0;
   })();
 
   return (
